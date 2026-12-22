@@ -1,5 +1,7 @@
-import { useState, type ReactNode } from 'react';
+import { useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
 import { Link, useLocation, useMatch } from 'react-router';
+import { RelayBanner } from '@sabbaken/relay';
 import {
   ChevronRight,
   Coffee,
@@ -11,7 +13,6 @@ import {
   Tags,
   FileType2,
 } from 'lucide-react';
-import { useConnection } from '@/api/connection';
 import { useLogout } from '@/api/auth';
 import { useStats } from '@/api/stats';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
@@ -113,8 +114,10 @@ function GithubIcon() {
 /** The connected app chrome: shadcn sidebar nav + page header. Wraps the routed pages. */
 export function DashboardLayout({ children }: { children: ReactNode }) {
   const [headerActionsTarget, setHeaderActionsTarget] = useState<HTMLDivElement | null>(null);
+  const [sidebarPromotionTarget, setSidebarPromotionTarget] = useState<HTMLDivElement | null>(null);
   const { t } = useTranslation();
   const { pathname } = useLocation();
+  const isDashboard = Boolean(useMatch('/dashboard'));
   const historyMatch = useMatch('/history/:id');
   const historyId = Number(historyMatch?.params.id);
   const isHistoryDetail = Boolean(
@@ -131,7 +134,6 @@ export function DashboardLayout({ children }: { children: ReactNode }) {
     Number.isSafeInteger(reviewId) &&
     reviewId > 0,
   );
-  const connection = useConnection();
   // Drives the live "pending review" badge in the nav; cheap and always-on.
   const stats = useStats({ refetchInterval: 8000 });
   // Sidebar expanded/collapsed state lives in the persisted settings slice, so it
@@ -151,8 +153,6 @@ export function DashboardLayout({ children }: { children: ReactNode }) {
           : '/dashboard'
     ];
   const width = meta.width ?? 'narrow';
-  const conn = connection.data;
-  const baseUrl = conn && conn.connected ? conn.baseUrl : null;
 
   const nav: NavItem[] = [
     { to: '/dashboard', label: t('nav.labels.dashboard'), icon: LayoutDashboard },
@@ -178,6 +178,7 @@ export function DashboardLayout({ children }: { children: ReactNode }) {
   return (
     <SidebarProvider
       className="h-svh"
+      style={{ '--sidebar-width': '17.5rem' } as CSSProperties}
       open={sidebarOpen}
       onOpenChange={(open) => dispatch(setSidebarOpen(open))}
     >
@@ -230,25 +231,15 @@ export function DashboardLayout({ children }: { children: ReactNode }) {
               </SidebarMenu>
             </SidebarGroupContent>
           </SidebarGroup>
+          <div
+            ref={setSidebarPromotionTarget}
+            className="mx-3 mt-auto shrink-0 pb-2 empty:hidden has-[>div:empty]:hidden md:mx-auto md:w-[250px]"
+          />
         </SidebarContent>
 
         <SidebarFooter>
           <UpdateNotice />
           <SidebarMenu>
-            {baseUrl && (
-              <SidebarMenuItem>
-                <SidebarMenuButton asChild tooltip={t('nav.footer.openPaperless')}>
-                  <a href={baseUrl} target="_blank" rel="noreferrer">
-                    {/* The status dot keeps its size but sits in an icon-sized box,
-                        so the label lines up with the other footer items. */}
-                    <span className="flex size-4 shrink-0 items-center justify-center">
-                      <span className="size-2 rounded-full bg-emerald-500" />
-                    </span>
-                    <span>{baseUrl}</span>
-                  </a>
-                </SidebarMenuButton>
-              </SidebarMenuItem>
-            )}
             <SidebarMenuItem>
               <SidebarMenuButton asChild tooltip="GitHub">
                 <a
@@ -305,7 +296,7 @@ export function DashboardLayout({ children }: { children: ReactNode }) {
                 )}
               </div>
             )}
-            {pathname === '/dashboard' && <DashboardPeriodSelect />}
+            {isDashboard && <DashboardPeriodSelect />}
             <div
               ref={setHeaderActionsTarget}
               className="ml-auto flex shrink-0 items-center gap-2 empty:hidden"
@@ -326,7 +317,51 @@ export function DashboardLayout({ children }: { children: ReactNode }) {
           </div>
         </PageHeaderActionsContext.Provider>
       </SidebarInset>
+      <RelayPromotion sidebarTarget={sidebarPromotionTarget} />
     </SidebarProvider>
+  );
+}
+
+function RelayPromotion({ sidebarTarget }: { sidebarTarget: HTMLDivElement | null }) {
+  const { t } = useTranslation();
+  const { open, isMobile, openMobile } = useSidebar();
+  const floatingTarget = useRef<HTMLDivElement>(null);
+  const [container] = useState(() => document.createElement('div'));
+  const showInSidebar = isMobile ? openMobile : open;
+  const format = isMobile ? 'wide' : 'square';
+
+  useLayoutEffect(() => {
+    // Move the portal container so the same banner stays mounted in both positions.
+    const target = showInSidebar ? sidebarTarget : floatingTarget.current;
+    target?.appendChild(container);
+    return () => container.remove();
+  }, [container, showInSidebar, sidebarTarget]);
+
+  const locale = navigator.language.split('-')[0]?.toLowerCase();
+  if (!locale || !/^[a-z]{2}$/.test(locale)) return null;
+
+  return (
+    <>
+      <div
+        ref={floatingTarget}
+        className={cn(
+          'fixed right-[max(1rem,env(safe-area-inset-right))] bottom-[max(1rem,env(safe-area-inset-bottom))] z-20 empty:hidden has-[>div:empty]:hidden',
+          format === 'wide'
+            ? 'left-[max(1rem,env(safe-area-inset-left))] ml-auto max-w-xs'
+            : 'w-[250px]',
+        )}
+      />
+      {createPortal(
+        <RelayBanner
+          productId="7c5a742e-2fec-4ae4-a8d6-0e3b910f591b"
+          locale={locale}
+          format={format}
+          dismissal={{ hours: 1, label: t('app.dismissPromotion') }}
+          className={cn('[&>:first-child]:rounded-lg', !showInSidebar && 'rounded-lg shadow-lg')}
+        />,
+        container,
+      )}
+    </>
   );
 }
 

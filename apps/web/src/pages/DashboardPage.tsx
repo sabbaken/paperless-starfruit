@@ -40,10 +40,50 @@ const STATUS_TONE: Record<JobSummary['status'], string> = {
   failed: 'text-destructive',
 };
 
+// Temporary dashboard preview, enabled with ?mockActivity=1 in Vite dev.
+const MOCK_ACTIVITY_TITLES = [
+  'Electricity bill — November',
+  'Annual home insurance policy',
+  'Internet invoice — December',
+  'Office supplies receipt',
+  'Apartment lease renewal',
+  'Bank statement — October',
+  'Train ticket to Berlin',
+  'Laptop warranty certificate',
+  'Mobile plan invoice — November',
+  'Building maintenance statement',
+  'Water bill — Q4',
+  'Car service invoice',
+  'Tax assessment notice',
+  'Prescription receipt',
+  'Furniture delivery confirmation',
+  'Gym membership agreement',
+  'Parking permit renewal',
+  'Payment confirmation',
+];
+
+function mockActivity(): JobSummary[] {
+  const now = Date.now();
+  return MOCK_ACTIVITY_TITLES.map((documentTitle, index) => {
+    const status =
+      index === 0 ? 'running' : index === 1 ? 'queued' : index % 6 === 0 ? 'failed' : 'done';
+    return {
+      id: index + 1,
+      documentId: 1048 - index,
+      documentTitle,
+      status,
+      cost: status === 'done' ? 850 + index * 417 : null,
+      error: status === 'failed' ? 'Processing request timed out' : null,
+      updatedAt: now - index * 60_000,
+    };
+  });
+}
+
 export function DashboardPage() {
   const { t, language } = useTranslation();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
+  const previewActivity = import.meta.env.DEV && searchParams.get('mockActivity') === '1';
   const parsedPeriod = statsPeriodSchema.safeParse(searchParams.get('period'));
   const period = parsedPeriod.success ? parsedPeriod.data : '30';
   const stats = useStats({ period, refetchInterval: 5000 });
@@ -78,6 +118,7 @@ export function DashboardPage() {
   }
 
   const { queue, pendingReview, tokenSpend, throughput, errorRate, recentJobs } = stats.data;
+  const activity = previewActivity ? mockActivity() : recentJobs;
   const active = queue.queued + queue.running;
   const finished = queue.done + queue.failed;
   const failedDocIds = [
@@ -248,7 +289,7 @@ export function DashboardPage() {
             {retry.error instanceof Error ? retry.error.message : t('dashboard.retryFailed')}
           </p>
         )}
-        {recentJobs.length === 0 ? (
+        {activity.length === 0 ? (
           <p className="py-6 text-center text-sm text-muted-foreground">
             {t('dashboard.recentEmptyPeriod')}
           </p>
@@ -264,7 +305,7 @@ export function DashboardPage() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {recentJobs.map((job) => (
+              {activity.map((job) => (
                 <TableRow key={job.id} className="hover:bg-transparent">
                   <TableCell className={cn('font-medium capitalize', STATUS_TONE[job.status])}>
                     {job.status}
@@ -278,7 +319,13 @@ export function DashboardPage() {
                         {job.documentTitle}
                       </p>
                     )}
-                    <DocumentLink documentId={job.documentId} />
+                    {previewActivity ? (
+                      <span className="text-muted-foreground">
+                        {t('app.docLink', { id: job.documentId })}
+                      </span>
+                    ) : (
+                      <DocumentLink documentId={job.documentId} />
+                    )}
                   </TableCell>
                   <TableCell className="w-full max-w-0">
                     <p className="truncate text-destructive" title={job.error ?? undefined}>
@@ -297,7 +344,7 @@ export function DashboardPage() {
                         size="sm"
                         variant="outline"
                         className="h-7 px-2"
-                        disabled={retry.isPending}
+                        disabled={previewActivity || retry.isPending}
                         onClick={() => retry.mutate(job.documentId)}
                       >
                         {retry.isPending && retry.variables === job.documentId ? (

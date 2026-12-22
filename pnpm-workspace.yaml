@@ -41,3 +41,6 @@ packageExtensions:
   '@hookform/resolvers':
     peerDependencies:
       zod: '*'
+
+minimumReleaseAgeExclude:
+  - '@sabbaken/relay@0.2.0'

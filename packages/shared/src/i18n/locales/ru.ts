@@ -117,6 +117,7 @@ export const ru = {
     updateAvailable: 'Доступно обновление',
     viewRelease: 'v{{version}}: открыть выпуск',
     dismissUpdateNotice: 'Скрыть уведомление об обновлении',
+    dismissPromotion: 'Скрыть рекламу на час',
     docLink: 'документ №{{id}}',
     openInPaperless: 'Открыть в paperless',
   },

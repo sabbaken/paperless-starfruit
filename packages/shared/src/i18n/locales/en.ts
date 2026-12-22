@@ -118,6 +118,7 @@ export const en = {
     updateAvailable: 'Update available',
     viewRelease: 'v{{version}}: view release',
     dismissUpdateNotice: 'Dismiss update notice',
+    dismissPromotion: 'Hide advertisement for one hour',
     docLink: 'doc #{{id}}',
     openInPaperless: 'Open in paperless',
   },

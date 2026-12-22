@@ -126,6 +126,7 @@ export const de = {
     updateAvailable: 'Update verfügbar',
     viewRelease: 'v{{version}}: Release ansehen',
     dismissUpdateNotice: 'Update-Hinweis ausblenden',
+    dismissPromotion: 'Werbung für eine Stunde ausblenden',
     docLink: 'Dok. #{{id}}',
     openInPaperless: 'In paperless öffnen',
   },

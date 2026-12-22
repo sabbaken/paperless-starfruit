@@ -8,6 +8,8 @@ import sitemap from '@astrojs/sitemap';
 // files verbatim (`@compose/...?raw`) instead of keeping a hand-copied duplicate
 // in sync. Single source of truth: edit the compose file, the docs follow.
 const dockerDir = fileURLToPath(new URL('../../docker', import.meta.url));
+// Match the web app and let Vite load the shared TypeScript instead of its CommonJS build.
+const sharedSrc = fileURLToPath(new URL('../../packages/shared/src/index.ts', import.meta.url));
 
 // The public origin. Override at build time on Vercel with `SITE_URL` so canonical
 // URLs and the sitemap point at the real deployment. Falls back to the project's
@@ -81,7 +83,7 @@ export default defineConfig({
   ],
   vite: {
     resolve: {
-      alias: { '@compose': dockerDir },
+      alias: { '@compose': dockerDir, '@paperless-starfruit/shared': sharedSrc },
     },
     // The compose files live outside this package's dir; allow the dev server
     // to read them (the repo root is normally auto-allowed via pnpm-workspace,
