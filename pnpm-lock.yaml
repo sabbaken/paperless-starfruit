@@ -328,8 +328,8 @@ importers:
         specifier: ^2.12.0
         version: 2.12.0(react-redux@9.3.0(@types/react@19.2.17)(react@19.2.8)(redux@5.0.1))(react@19.2.8)
       '@sabbaken/relay':
-        specifier: ^0.2.0
-        version: 0.2.0(react@19.2.8)
+        specifier: ^0.4.0
+        version: 0.4.0(react@19.2.8)
       '@tanstack/react-query':
         specifier: ^5.101.4
         version: 5.101.4(react@19.2.8)
@@ -2864,8 +2864,8 @@ packages:
     cpu: [x64]
     os: [win32]
 
-  '@sabbaken/relay@0.2.0':
-    resolution: {integrity: sha512-6MSsz4GlEaY0uBgXM796oeEMi6nt/DU3zW5iBXgFbZSBM4acyNdxuVRurQmiKd24HA6TTfrw2hoGLfXYnR63Rg==}
+  '@sabbaken/relay@0.4.0':
+    resolution: {integrity: sha512-phRjudkSJaaYl3XTVgrJ9GlJxYRCluIWq7AwKnCKth7BmFItlGuMerz50sw9W6GH+hEDqrSzf69XoVEL7x0Tig==}
     peerDependencies:
       '@react-native-async-storage/async-storage': ^2.2.1
       react: ^19.0.0
@@ -9001,7 +9001,7 @@ snapshots:
   '@rollup/rollup-win32-x64-msvc@4.62.3':
     optional: true
 
-  '@sabbaken/relay@0.2.0(react@19.2.8)':
+  '@sabbaken/relay@0.4.0(react@19.2.8)':
     dependencies:
       react: 19.2.8
       uuid: 11.1.1

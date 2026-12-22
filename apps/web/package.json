@@ -14,7 +14,7 @@
     "@hookform/resolvers": "^5.2.2",
     "@paperless-starfruit/shared": "workspace:*",
     "@reduxjs/toolkit": "^2.12.0",
-    "@sabbaken/relay": "^0.2.0",
+    "@sabbaken/relay": "^0.4.0",
     "@tanstack/react-query": "^5.101.4",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
