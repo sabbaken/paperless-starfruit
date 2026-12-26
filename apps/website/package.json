@@ -14,20 +14,20 @@
     "screenshots": "node scripts/screenshots.mjs"
   },
   "dependencies": {
-    "@astrojs/sitemap": "^3.7.3",
-    "@astrojs/starlight": "^0.41.5",
-    "@fontsource-variable/jetbrains-mono": "^5.3.0",
-    "@fontsource-variable/space-grotesk": "^5.3.0",
+    "@astrojs/sitemap": "^3.7.8",
+    "@astrojs/starlight": "^0.43.4",
+    "@fontsource-variable/jetbrains-mono": "^6.0.0",
+    "@fontsource-variable/space-grotesk": "^6.0.0",
     "@paperless-starfruit/shared": "workspace:*",
-    "astro": "^7.1.6",
-    "sharp": "^0.35.3"
+    "astro": "^7.5.3",
+    "sharp": "^0.35.6"
   },
   "devDependencies": {
-    "@astrojs/check": "^0.9.10",
-    "@eslint/js": "^9.39.5",
-    "eslint": "^9.39.5",
-    "eslint-plugin-astro": "^1.7.0",
-    "playwright": "^1.62.1",
-    "typescript": "^5.9.3"
+    "@astrojs/check": "^0.9.12",
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.17.0",
+    "eslint-plugin-astro": "^3.2.3",
+    "playwright": "^1.66.1",
+    "typescript": "npm:@typescript/typescript6@^6.0.2"
   }
 }

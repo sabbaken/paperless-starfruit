@@ -1,8 +1,8 @@
 {
   "extends": "../../tsconfig.base.json",
   "compilerOptions": {
-    "module": "CommonJS",
-    "moduleResolution": "Node",
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
     "target": "ES2022",
     "experimentalDecorators": true,
     "emitDecoratorMetadata": true,
@@ -10,7 +10,7 @@
     "noUnusedLocals": false,
     "noUnusedParameters": false,
     "outDir": "./dist",
-    "baseUrl": "./",
+    "types": ["node"],
     "declaration": false,
     "sourceMap": true,
     "incremental": true

@@ -34,35 +34,33 @@ const steps = [
     <h2 class="section-title">{t('site.pipeline.title')}</h2>
 
     <ol class="flow">
-      {
-        steps.map((s, i) => (
-          <li class="flow__step">
-            <span class="flow__rail" aria-hidden="true">
-              <span class="flow__icon">
-                <svg
-                  viewBox="0 0 24 24"
-                  width="20"
-                  height="20"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="1.8"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  set:html={s.icon}
-                />
-              </span>
-              {i < steps.length - 1 && <span class="flow__line" />}
+      {steps.map((s, i) => (
+        <li class="flow__step">
+          <span class="flow__rail" aria-hidden="true">
+            <span class="flow__icon">
+              <svg
+                viewBox="0 0 24 24"
+                width="20"
+                height="20"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                set:html={s.icon}
+              />
             </span>
-            <div class="flow__card">
-              <div class="flow__head">
-                <h3 class="flow__t">{s.t}</h3>
-                {s.note && <span class="flow__note-chip">{s.note}</span>}
-              </div>
-              <p class="flow__d" set:html={s.d} />
+            {i < steps.length - 1 && <span class="flow__line" />}
+          </span>
+          <div class="flow__card">
+            <div class="flow__head">
+              <h3 class="flow__t">{s.t}</h3>
+              {s.note && <span class="flow__note-chip">{s.note}</span>}
             </div>
-          </li>
-        ))
-      }
+            <p class="flow__d" set:html={s.d} />
+          </div>
+        </li>
+      ))}
     </ol>
 
     <p class="flow__foot">{t('site.pipeline.foot')}</p>

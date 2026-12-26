@@ -56,7 +56,9 @@ jobs:
 
       - uses: actions/setup-node@v7
         with:
-          node-version: 22
+          # Tags from before `.nvmrc` was added are still built and tested on Node 22.
+          node-version: ${{ hashFiles('.nvmrc') == '' && '22' || '' }}
+          node-version-file: ${{ hashFiles('.nvmrc') != '' && '.nvmrc' || '' }}
           cache: pnpm
 
       - run: pnpm install --frozen-lockfile

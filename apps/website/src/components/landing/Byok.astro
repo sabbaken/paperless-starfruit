@@ -13,18 +13,18 @@ const providers = [
 <section class="keys section" id="keys" aria-labelledby="keys-title">
   <div class="container keys__layout">
     <div>
-      <h2 class="section-title" id="keys-title">{t('site.byok.title')}</h2>
+      <h2 class="section-title" id="keys-title">
+        {t('site.byok.title')}
+      </h2>
       <p class="lead">{t('site.byok.lead')}</p>
     </div>
     <ul class="providers" aria-label="Supported AI providers">
-      {
-        providers.map((provider) => (
-          <li class="provider">
-            <img src={provider.icon} width="24" height="24" alt="" loading="lazy" />
-            <span>{provider.name}</span>
-          </li>
-        ))
-      }
+      {providers.map((provider) => (
+        <li class="provider">
+          <img src={provider.icon} width="24" height="24" alt="" loading="lazy" />
+          <span>{provider.name}</span>
+        </li>
+      ))}
       <li class="provider provider--local">
         <svg
           width="24"

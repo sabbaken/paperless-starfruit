@@ -16,7 +16,6 @@ import { PromptTestService } from './prompt-test.service';
 
 const keyPipe = new ZodValidationPipe(promptKeySchema);
 const updatePipe = new ZodValidationPipe(promptUpdateSchema);
-const testPipe = new ZodValidationPipe(promptTestInputSchema);
 
 @Controller('prompts')
 export class PromptsController {
@@ -54,7 +53,7 @@ export class PromptsController {
   @HttpCode(200)
   test(
     @Param('key', keyPipe) key: PromptKey,
-    @Body(testPipe) input: PromptTestInput,
+    @Body(new ZodValidationPipe(promptTestInputSchema)) input: PromptTestInput,
   ): Promise<PromptTestResult> {
     return this.tester.test(key, input);
   }

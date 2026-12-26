@@ -10,12 +10,16 @@ const t = createT('en');
   <div class="container hero__grid">
     <div class="hero__copy">
       <h1 class="hero__title">
-        {t('site.hero.titleLine1')}<br />{t('site.hero.titleAfterBr')}<span class="hl"
-          >{t('site.hero.titleHighlight')}</span
-        >{t('site.hero.titleAfterHighlight')}
+        {t('site.hero.titleLine1')}
+        <br />
+        {t('site.hero.titleAfterBr')}
+        <span class="hl">{t('site.hero.titleHighlight')}</span>
+        {t('site.hero.titleAfterHighlight')}
       </h1>
       <p class="lead">
-        {t('site.hero.leadBefore')}<em>{t('site.hero.leadEm')}</em>{t('site.hero.leadAfter')}
+        {t('site.hero.leadBefore')}
+        <em>{t('site.hero.leadEm')}</em>
+        {t('site.hero.leadAfter')}
       </p>
 
       <div class="hero__cta">
@@ -29,11 +33,13 @@ const t = createT('en');
             stroke="currentColor"
             stroke-width="2"
             aria-hidden="true"
-            ><path d="M5 12h14M13 6l6 6-6 6" stroke-linecap="round" stroke-linejoin="round"
-            ></path></svg
           >
+            <path d="M5 12h14M13 6l6 6-6 6" stroke-linecap="round" stroke-linejoin="round"></path>
+          </svg>
         </a>
-        <a class="btn btn--ghost" href="/docs/">{t('site.hero.ctaSecondary')}</a>
+        <a class="btn btn--ghost" href="/docs/">
+          {t('site.hero.ctaSecondary')}
+        </a>
       </div>
 
       <ul class="hero__trust" aria-label={t('site.hero.trustLabel')}>

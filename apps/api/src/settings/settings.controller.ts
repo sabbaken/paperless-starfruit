@@ -7,8 +7,6 @@ import {
 import { ZodValidationPipe } from '../common/zod-validation.pipe';
 import { SettingsService } from './settings.service';
 
-const updatePipe = new ZodValidationPipe(settingsUpdateSchema);
-
 @Controller('settings')
 export class SettingsController {
   constructor(private readonly settings: SettingsService) {}
@@ -19,7 +17,7 @@ export class SettingsController {
   }
 
   @Patch()
-  update(@Body(updatePipe) patch: SettingsUpdate): Settings {
+  update(@Body(new ZodValidationPipe(settingsUpdateSchema)) patch: SettingsUpdate): Settings {
     return this.settings.update(patch);
   }
 }

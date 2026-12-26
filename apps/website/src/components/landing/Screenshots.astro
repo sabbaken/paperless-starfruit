@@ -54,8 +54,10 @@ const shots = [
           stroke="currentColor"
           stroke-width="2"
           stroke-linecap="round"
-          stroke-linejoin="round"><path d="m15 18-6-6 6-6"></path></svg
+          stroke-linejoin="round"
         >
+          <path d="m15 18-6-6 6-6"></path>
+        </svg>
       </button>
       <button
         class="shots__btn"
@@ -72,8 +74,10 @@ const shots = [
           stroke="currentColor"
           stroke-width="2"
           stroke-linecap="round"
-          stroke-linejoin="round"><path d="m9 18 6-6-6-6"></path></svg
+          stroke-linejoin="round"
         >
+          <path d="m9 18 6-6-6-6"></path>
+        </svg>
       </button>
     </div>
   </div>
@@ -84,21 +88,19 @@ const shots = [
     aria-label={t('site.screenshots.trackLabel')}
     tabindex="0"
   >
-    {
-      shots.map((s) => (
-        <figure class="slide">
-          <img
-            src={s.src}
-            alt={t('site.screenshots.imageAlt', { label: s.label })}
-            loading="lazy"
-            draggable="false"
-          />
-          <figcaption class="slide__cap">
-            <strong>{s.label}</strong>: {s.caption}
-          </figcaption>
-        </figure>
-      ))
-    }
+    {shots.map((s) => (
+      <figure class="slide">
+        <img
+          src={s.src}
+          alt={t('site.screenshots.imageAlt', { label: s.label })}
+          loading="lazy"
+          draggable="false"
+        />
+        <figcaption class="slide__cap">
+          <strong>{s.label}</strong>: {s.caption}
+        </figcaption>
+      </figure>
+    ))}
   </div>
 </section>
 

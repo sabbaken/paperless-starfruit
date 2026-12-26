@@ -56,7 +56,7 @@ export class WorkerService implements OnApplicationBootstrap, OnModuleDestroy {
   private async loop(): Promise<void> {
     this.logger.log('worker started');
     while (!this.stopped) {
-      let job: Job | null = null;
+      let job: Job | null;
       try {
         // Paused: don't drain the backlog either; idle until unpaused. Any job
         // already claimed above finishes; only new claims are held back.

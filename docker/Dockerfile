@@ -1,8 +1,10 @@
 # syntax=docker/dockerfile:1
-FROM node:22-bookworm-slim AS base
+FROM node:26-bookworm-slim AS base
 ENV PNPM_HOME=/pnpm
 ENV PATH=$PNPM_HOME:$PATH
-RUN corepack enable
+# Node no longer bundles corepack (since 25). It installs the pnpm version from
+# `packageManager` in package.json.
+RUN npm install -g corepack@0.37.0 && corepack enable
 WORKDIR /app
 
 FROM base AS build
@@ -43,7 +45,7 @@ ENV APP_VERSION=${APP_VERSION}
 COPY --from=build /app /app
 EXPOSE 3000
 VOLUME ["/data"]
-# Health lives under the global 'api' prefix; node:22 has fetch, so no curl.
+# Health lives under the global 'api' prefix; node has fetch, so no curl.
 HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=3 \
   CMD node -e "fetch('http://127.0.0.1:'+(process.env.PORT||3000)+'/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
 # Single API + poller + worker process. DbModule migrates on boot, so no

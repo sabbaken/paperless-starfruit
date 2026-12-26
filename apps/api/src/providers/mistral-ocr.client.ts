@@ -49,7 +49,7 @@ export async function mistralOcr(
       signal: opts.signal,
     });
   } catch (err) {
-    throw new Error(`Could not reach Mistral OCR: ${(err as Error).message}`);
+    throw new Error(`Could not reach Mistral OCR: ${(err as Error).message}`, { cause: err });
   }
 
   if (!res.ok) {
