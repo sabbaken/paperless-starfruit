@@ -59,6 +59,7 @@ jobs:
           # Tags from before `.nvmrc` was added are still built and tested on Node 22.
           node-version: ${{ hashFiles('.nvmrc') == '' && '22' || '' }}
           node-version-file: ${{ hashFiles('.nvmrc') != '' && '.nvmrc' || '' }}
+          check-latest: true
           cache: pnpm
 
       - run: pnpm install --frozen-lockfile
@@ -143,6 +144,8 @@ jobs:
           context: . # repo root: Dockerfile needs the workspace + packages/shared
           file: docker/Dockerfile
           push: true
+          pull: true
+          no-cache-filters: base
           build-args: |
             APP_VERSION=${{ steps.version.outputs.version }}
           tags: ${{ steps.meta.outputs.tags }}

@@ -11,11 +11,11 @@
     "lint": "eslint src"
   },
   "dependencies": {
-    "@hookform/resolvers": "^7.0.29",
+    "@hookform/resolvers": "^7.0.27",
     "@paperless-starfruit/shared": "workspace:*",
     "@reduxjs/toolkit": "^2.17.0",
     "@sabbaken/relay": "^0.4.0",
-    "@tanstack/react-query": "^5.108.10",
+    "@tanstack/react-query": "^5.108.9",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "cmdk": "^1.1.1",
@@ -25,7 +25,7 @@
     "react-dom": "^19.3.1",
     "react-hook-form": "^7.94.0",
     "react-hot-toast": "^2.6.1",
-    "react-redux": "^9.3.3",
+    "react-redux": "^9.3.2",
     "react-router": "^8.5.5",
     "redux-persist": "^6.0.0",
     "tailwind-merge": "^3.7.3",

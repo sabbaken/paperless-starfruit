@@ -169,7 +169,12 @@ LLM and OCR models in the **Processing** screen.
 
 ## Development
 
+With [nvm](https://github.com/nvm-sh/nvm), run these commands to install the latest
+Node.js 26 and pnpm 12 releases and start the app.
+
 ```bash
+nvm install
+npm install --global pnpm@12
 pnpm install
 cp .env.example .env   # then set ENCRYPTION_KEY (see the comment in the file)
 pnpm dev               # run api (:3000) + web (:5173) together

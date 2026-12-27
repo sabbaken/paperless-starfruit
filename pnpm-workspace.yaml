@@ -21,5 +21,4 @@ packageExtensions:
     peerDependencies:
       zod: '*'
 
-minimumReleaseAgeExclude:
-  - '@sabbaken/relay@0.4.0'
+minimumReleaseAge: 4320

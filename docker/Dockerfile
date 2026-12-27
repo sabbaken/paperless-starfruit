@@ -2,9 +2,7 @@
 FROM node:26-bookworm-slim AS base
 ENV PNPM_HOME=/pnpm
 ENV PATH=$PNPM_HOME:$PATH
-# Node no longer bundles corepack (since 25). It installs the pnpm version from
-# `packageManager` in package.json.
-RUN npm install -g corepack@0.37.0 && corepack enable
+RUN npm install --global pnpm@12
 WORKDIR /app
 
 FROM base AS build
