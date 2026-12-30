@@ -495,7 +495,11 @@ export const de = {
     sourceText: 'Dokumenttext',
     editHint:
       'Vorschläge mit dem Dokument vergleichen. Vor dem Anwenden können Sie sie bearbeiten.',
-    keptTags: 'Vorhandene Tags werden beibehalten: {{tags}}',
+    currentTags: 'Bereits am Dokument (zum Entfernen oder Beibehalten klicken):',
+    removeCurrentTag: '{{name}} vom Dokument entfernen',
+    keepCurrentTag: '{{name}} am Dokument beibehalten',
+    documentMissing:
+      'Dieses Dokument existiert in paperless nicht mehr. Lehnen Sie die Prüfung ab, um sie zu schließen.',
     removeTag: '{{name}} aus den Vorschlägen entfernen',
     addTags: 'Tags auswählen oder hinzufügen',
     taxonomyFailed: 'Verfügbare Werte konnten nicht geladen werden.',

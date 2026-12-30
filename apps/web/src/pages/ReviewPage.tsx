@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
-import { Check, Inbox, Loader2, X } from 'lucide-react';
+import { Check, Inbox, Loader2, Undo2, X } from 'lucide-react';
 import type { ReviewDetail, ReviewItemView } from '@paperless-starfruit/shared';
 import {
   useApproveReview,
@@ -11,6 +11,7 @@ import {
 } from '@/api/review';
 import { useSettings } from '@/api/settings';
 import { useTags } from '@/api/tags';
+import { useCorrespondents } from '@/api/correspondents';
 import { useDocumentTypes } from '@/api/document-types';
 import { ReviewTaxonomyPicker } from '@/components/review-taxonomy-picker';
 import { PageSection } from '@/components/ui/page-section';
@@ -294,6 +295,7 @@ function ReviewDetailView({ id }: { id: number }) {
 type ReviewDraft = {
   title: string;
   tags: string[];
+  removedTags: string[];
   correspondent: string;
   documentType: string;
   date: string;
@@ -308,10 +310,16 @@ function ReviewEditor({ detail }: { detail: ReviewDetail }) {
   const s = detail.suggestions;
   const availableTags = useTags();
   const availableTypes = useDocumentTypes();
+  const availableCorrespondents = useCorrespondents();
   const draft = reviewDrafts.get(detail.id);
   const [title, setTitle] = useState(draft?.title ?? s.title);
   const [tags, setTags] = useState<Set<string>>(
     new Set(draft?.tags ?? s.tags.map((tag) => tag.name)),
+  );
+  // Tags already on the document that approval takes off. Starts from paperless's
+  // own "remove inbox tags on save" preference.
+  const [removedTags, setRemovedTags] = useState<Set<string>>(
+    new Set(draft?.removedTags ?? detail.inboxTagNames),
   );
   const [correspondent, setCorrespondent] = useState(
     draft?.correspondent ?? s.correspondent?.name ?? s.current.correspondentName ?? '',
@@ -330,9 +338,16 @@ function ReviewEditor({ detail }: { detail: ReviewDetail }) {
     queue.data?.find((item) => item.id !== detail.id);
   useEffect(() => {
     if (pending)
-      reviewDrafts.set(detail.id, { title, tags: [...tags], correspondent, documentType, date });
+      reviewDrafts.set(detail.id, {
+        title,
+        tags: [...tags],
+        removedTags: [...removedTags],
+        correspondent,
+        documentType,
+        date,
+      });
     else reviewDrafts.delete(detail.id);
-  }, [detail.id, pending, title, tags, correspondent, documentType, date]);
+  }, [detail.id, pending, title, tags, removedTags, correspondent, documentType, date]);
   useEffect(() => {
     if (!pending) return;
     const edited =
@@ -341,7 +356,9 @@ function ReviewEditor({ detail }: { detail: ReviewDetail }) {
       documentType !== (s.documentType?.name ?? s.current.documentTypeName ?? '') ||
       date !== (s.date ?? s.current.date ?? '') ||
       tags.size !== s.tags.length ||
-      s.tags.some((tag) => !tags.has(tag.name));
+      s.tags.some((tag) => !tags.has(tag.name)) ||
+      removedTags.size !== detail.inboxTagNames.length ||
+      detail.inboxTagNames.some((name) => !removedTags.has(name));
     if (!edited) return;
     const warn = (event: BeforeUnloadEvent) => {
       event.preventDefault();
@@ -349,7 +366,17 @@ function ReviewEditor({ detail }: { detail: ReviewDetail }) {
     };
     window.addEventListener('beforeunload', warn);
     return () => window.removeEventListener('beforeunload', warn);
-  }, [pending, s, title, tags, correspondent, documentType, date]);
+  }, [
+    pending,
+    s,
+    detail.inboxTagNames,
+    title,
+    tags,
+    removedTags,
+    correspondent,
+    documentType,
+    date,
+  ]);
   const finish = (advance: boolean) => {
     reviewDrafts.delete(detail.id);
     navigate(advance && next ? `/review/${next.id}` : '/review', { replace: true });
@@ -360,7 +387,8 @@ function ReviewEditor({ detail }: { detail: ReviewDetail }) {
         id: detail.id,
         payload: {
           title: title.trim(),
-          tagNames: [...tags],
+          tagNames: [...tags].filter((name) => !removedTags.has(name)),
+          removeTagNames: [...removedTags],
           documentTypeName: documentType.trim() || null,
           correspondentName: correspondent.trim() || null,
           date: date || null,
@@ -375,7 +403,15 @@ function ReviewEditor({ detail }: { detail: ReviewDetail }) {
       else result.add(name);
       return result;
     });
-  const existingTags = s.current.tagNames.filter(
+  const toggleRemoved = (name: string) =>
+    setRemovedTags((current) => {
+      const result = new Set(current);
+      if (result.has(name)) result.delete(name);
+      else result.add(name);
+      return result;
+    });
+  // The inbox tags come from the live document, the rest from when it was processed.
+  const existingTags = [...new Set([...s.current.tagNames, ...detail.inboxTagNames])].filter(
     (name) => !availableTags.data?.some((tag) => tag.name === name && tag.isTrigger),
   );
   const newTags = [...tags].filter((name) => !existingTags.includes(name));
@@ -387,6 +423,11 @@ function ReviewEditor({ detail }: { detail: ReviewDetail }) {
       {!pending && (
         <p role="status" className="rounded-md bg-muted p-3 text-sm">
           {t('review.alreadyReviewed')}
+        </p>
+      )}
+      {pending && detail.documentMissing && (
+        <p role="alert" className="rounded-md bg-muted p-3 text-sm">
+          {t('review.documentMissing')}
         </p>
       )}
       {/* Equal gutters: available width = source + 24px gap + metadata. */}
@@ -409,9 +450,31 @@ function ReviewEditor({ detail }: { detail: ReviewDetail }) {
             <div className="space-y-2">
               <Label htmlFor="review-tags">{t('review.tags')}</Label>
               {existingTags.length > 0 && (
-                <p className="text-xs text-muted-foreground">
-                  {t('review.keptTags', { tags: existingTags.join(', ') })}
-                </p>
+                <div className="space-y-1.5">
+                  <p className="text-xs text-muted-foreground">{t('review.currentTags')}</p>
+                  <div className="flex flex-wrap gap-1.5">
+                    {existingTags.map((name) => {
+                      const removed = removedTags.has(name);
+                      return (
+                        <button
+                          key={name}
+                          type="button"
+                          onClick={() => toggleRemoved(name)}
+                          aria-label={t(
+                            removed ? 'review.keepCurrentTag' : 'review.removeCurrentTag',
+                            { name },
+                          )}
+                          className="inline-flex items-center gap-1 rounded-md border px-2 py-1 text-sm hover:bg-muted"
+                        >
+                          <span className={removed ? 'text-muted-foreground line-through' : ''}>
+                            {name}
+                          </span>
+                          {removed ? <Undo2 className="size-3.5" /> : <X className="size-3.5" />}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
               )}
               <div className="flex flex-wrap gap-1.5">
                 {newTags.map((name) => (
@@ -487,12 +550,31 @@ function ReviewEditor({ detail }: { detail: ReviewDetail }) {
               current={s.current.correspondentName}
               changed={s.current.correspondentName !== (correspondent || null)}
             >
-              <Input
+              <ReviewTaxonomyPicker
                 id="review-correspondent"
-                value={correspondent}
-                placeholder={t('review.keepCurrent')}
-                onChange={(e) => setCorrespondent(e.target.value)}
+                label={t('review.keepCurrent')}
+                options={(availableCorrespondents.data ?? []).map((c) => c.name)}
+                selected={correspondent ? [correspondent] : []}
+                onSelect={setCorrespondent}
+                disabled={
+                  availableCorrespondents.isLoading ||
+                  availableCorrespondents.isError ||
+                  busy ||
+                  !pending
+                }
               />
+              {availableCorrespondents.isError && (
+                <p role="alert" className="text-xs text-destructive">
+                  {t('review.taxonomyFailed')}{' '}
+                  <button
+                    type="button"
+                    className="underline"
+                    onClick={() => void availableCorrespondents.refetch()}
+                  >
+                    {t('review.retry')}
+                  </button>
+                </p>
+              )}
             </Field>
             <Field
               id="review-date"
@@ -551,7 +633,10 @@ function ReviewEditor({ detail }: { detail: ReviewDetail }) {
               {reject.isPending && <Loader2 className="animate-spin" />}
               {t('review.reject')}
             </Button>
-            <Button onClick={() => onApprove(Boolean(next))} disabled={busy || !title.trim()}>
+            <Button
+              onClick={() => onApprove(Boolean(next))}
+              disabled={busy || !title.trim() || detail.documentMissing}
+            >
               {approve.isPending ? (
                 <Loader2 className="animate-spin" />
               ) : (

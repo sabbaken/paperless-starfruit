@@ -475,7 +475,11 @@ export const en = {
     alreadyReviewed: 'This review has already been completed. Its suggestions are read-only.',
     sourceText: 'Document text',
     editHint: 'Check the suggestions against the document. You can edit them before applying.',
-    keptTags: 'Existing tags will be kept: {{tags}}',
+    currentTags: 'Already on the document (click to remove or keep):',
+    removeCurrentTag: 'Remove {{name}} from the document',
+    keepCurrentTag: 'Keep {{name}} on the document',
+    documentMissing:
+      'This document no longer exists in paperless. Reject the review to dismiss it.',
     removeTag: 'Remove {{name}} from suggestions',
     addTags: 'Select or add tags',
     taxonomyFailed: 'Could not load available values.',

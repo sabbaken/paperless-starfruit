@@ -466,19 +466,32 @@ export class PipelineService {
     // Resolve against the same snapshot the prompt was rendered from: a Tags-page
     // edit during the (long) LLM call must not shift the ground under this job:
     // e.g. a rename would otherwise re-create the old name as a duplicate tag.
-    const resolvedTags = await this.taxonomy.resolveTags(client, suggestedTags, {
-      create: createTags,
-      snapshot: snap,
-    });
-    const resolvedCorrespondent = await this.taxonomy.resolveCorrespondent(
-      client,
-      extraction.correspondent,
-      { create: createCorrespondents, blacklist: settings.correspondentBlacklist, snapshot: snap },
+    //
+    // The prompt asks the model not to invent names when creation is off, but
+    // models do it anyway. Drop unknown names here, or review mode would offer
+    // them and create them on approval.
+    const allowed = (entity: ResolvedTag | null, mayCreate: boolean) =>
+      entity && (entity.id != null || mayCreate) ? entity : null;
+    const resolvedTags = (
+      await this.taxonomy.resolveTags(client, suggestedTags, {
+        create: createTags,
+        snapshot: snap,
+      })
+    ).filter((tag) => allowed(tag, settings.createNewTags));
+    const resolvedCorrespondent = allowed(
+      await this.taxonomy.resolveCorrespondent(client, extraction.correspondent, {
+        create: createCorrespondents,
+        blacklist: settings.correspondentBlacklist,
+        snapshot: snap,
+      }),
+      settings.createNewCorrespondents,
     );
-    const resolvedDocumentType = await this.taxonomy.resolveDocumentType(
-      client,
-      suggestedDocumentType,
-      { create: createDocumentTypes, snapshot: snap },
+    const resolvedDocumentType = allowed(
+      await this.taxonomy.resolveDocumentType(client, suggestedDocumentType, {
+        create: createDocumentTypes,
+        snapshot: snap,
+      }),
+      settings.createNewDocumentTypes,
     );
 
     const auditBase = {

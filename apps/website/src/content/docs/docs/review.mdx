@@ -22,16 +22,28 @@ Open an item and you get a side-by-side view:
 - **Right: the AI suggestions**, each editable before you apply:
   - **Title**: an editable field; the previous title is shown struck through when it changes.
   - **Tags**: one toggle per suggested tag. Keep a tag (✓) or drop it (✗); tags that don't
-    exist yet are marked **new**. Your document's current tags are kept.
-  - **Correspondent**: editable; defaults to the suggestion, blank for none.
+    exist yet are marked **new**. Tags already on the document are listed too: they're kept
+    unless you click one to take it off.
+  - **Correspondent**: pick an existing one or create a new one; defaults to the suggestion.
+    New names are only suggested when _create new correspondents_ is on.
   - **Date**: a date field.
 
 Then choose:
 
 - **Approve & apply**: writes your (possibly edited) values to paperless and removes the
   trigger tag.
-- **Reject**: discards the suggestion. The document keeps its trigger tag, so you can change
-  a setting and let it run again.
+- **Reject**: discards the suggestion and removes the trigger tag. To run the document again,
+  re-tag it. If the document was deleted in paperless, rejecting just clears the item.
+
+## Inbox tags
+
+If **Remove inbox tags on save** is on in paperless's own settings, the document's inbox tags
+start out marked for removal, and bulk approve removes them too. You can still keep one by
+clicking it.
+
+paperless stores that setting per user, so Starfruit reads it for the user whose API token you
+connected. With a dedicated user, turn it on while logged in as that user, and allow the user to
+view UI settings.
 
 ## Bulk approve
 

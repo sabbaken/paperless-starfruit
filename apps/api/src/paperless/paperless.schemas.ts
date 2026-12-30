@@ -31,6 +31,8 @@ export const paperlessTagSchema = z.object({
   document_count: z.number().int().optional(),
   /** Parent tag id: nested tags, paperless-ngx ≥ 2.19. Absent on older versions. */
   parent: z.number().int().nullable().optional(),
+  /** paperless assigns inbox tags to every newly consumed document. */
+  is_inbox_tag: z.boolean().optional(),
 });
 export type PaperlessTag = z.infer<typeof paperlessTagSchema>;
 
@@ -70,6 +72,16 @@ export type PaperlessDocument = z.infer<typeof paperlessDocumentSchema>;
  * a server too old to honour `?fields=` would otherwise have all of it retained.
  */
 export const paperlessDocumentIdSchema = z.object({ id: z.number().int() });
+
+/**
+ * The one UI preference we honour. paperless stores these per user, as a free-form
+ * blob that only holds what the user has saved, so every level can be absent.
+ */
+export const paperlessUiSettingsSchema = z.object({
+  settings: z.object({
+    document_editing: z.object({ remove_inbox_tags: z.unknown() }).partial().optional(),
+  }),
+});
 
 /** Minimal envelope for the connection probe; we only need the total count. */
 export const documentCountSchema = z.object({ count: z.number().int() });

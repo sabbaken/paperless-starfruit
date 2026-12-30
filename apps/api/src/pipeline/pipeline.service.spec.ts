@@ -296,6 +296,26 @@ describe('PipelineService.process', () => {
     );
   });
 
+  it.each([
+    { allow: false, tags: ['invoice'], correspondent: null },
+    { allow: true, tags: ['invoice', 'made-up'], correspondent: 'Nobody Ltd' },
+  ])('offers unknown names for review only when creation is on ($allow)', async (c) => {
+    const { pipeline, review } = makePipeline({
+      settings: { createNewTags: c.allow, createNewCorrespondents: c.allow },
+      resolvedTags: [
+        { id: 7, name: 'invoice', isNew: false },
+        { id: null, name: 'made-up', isNew: true },
+      ],
+      resolvedCorrespondent: { id: null, name: 'Nobody Ltd', isNew: true },
+    });
+
+    await pipeline.process(JOB);
+
+    const suggestions = review.create.mock.calls[0][2];
+    expect(suggestions.tags.map((t: { name: string }) => t.name)).toEqual(c.tags);
+    expect(suggestions.correspondent?.name ?? null).toBe(c.correspondent);
+  });
+
   it('reflects the create-new settings in the rendered extraction prompt vars', async () => {
     const { pipeline, prompts } = makePipeline({
       doc: { tags: [TRIGGER_TAG] },

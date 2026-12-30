@@ -41,6 +41,18 @@ describe('PaperlessClient', () => {
     expect(init.headers.Accept).toBe('application/json; version=9');
   });
 
+  it.each([
+    [{ document_editing: { remove_inbox_tags: true } }, true],
+    [{ document_editing: { remove_inbox_tags: 'true' } }, true],
+    [{ document_editing: { remove_inbox_tags: false } }, false],
+    [{ document_editing: {} }, false],
+    [{}, false],
+  ])('reads the remove-inbox-tags UI setting from %j', async (settings, expected) => {
+    fetchMock.mockResolvedValue(json({ user: { id: 1 }, settings }));
+    expect(await client().removesInboxTagsOnSave()).toBe(expected);
+    expect(fetchMock.mock.calls[0][0]).toBe('http://pl.local/api/ui_settings/');
+  });
+
   it('omits the version pin when no apiVersion is configured (auto-detect)', async () => {
     fetchMock.mockResolvedValue(json({ count: 0, next: null, previous: null, results: [] }));
 

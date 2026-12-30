@@ -54,20 +54,29 @@ export const reviewItemSchema = z.object({
 });
 export type ReviewItemView = z.infer<typeof reviewItemSchema>;
 
-/** A single item plus a live text preview of the document. */
+/** A single item plus live data about the document. */
 export const reviewDetailSchema = reviewItemSchema.extend({
   documentContent: z.string().nullable(),
+  /** The document was deleted in paperless: the item can only be dismissed. */
+  documentMissing: z.boolean(),
+  /**
+   * Inbox tags on the document that approval removes by default. Empty unless
+   * paperless's own "remove inbox tags on save" setting is on.
+   */
+  inboxTagNames: z.array(z.string()),
 });
 export type ReviewDetail = z.infer<typeof reviewDetailSchema>;
 
 /**
  * The user-confirmed values to apply. `tagNames` are merged with the document's
- * existing (non-trigger) tags; an empty/blank correspondent or date leaves that
+ * existing (non-trigger) tags, minus `removeTagNames`; an empty/blank correspondent or date leaves that
  * field unchanged.
  */
 export const reviewApproveSchema = z.object({
   title: z.string().min(1),
   tagNames: z.array(z.string()),
+  /** Tags already on the document to take off; wins over `tagNames`. */
+  removeTagNames: z.array(z.string()).default([]),
   documentTypeName: z.string().nullable().default(null),
   correspondentName: z.string().nullable(),
   date: z

@@ -45,15 +45,15 @@ describe('configFingerprint', () => {
   });
 
   it('pins the exact byte format: a silent format change would mass-reprocess every install', () => {
-    expect(configFingerprint({ llm, ocr: null })).toBe('v3|llm:anthropic/claude-haiku-4-5|ocr:off');
+    expect(configFingerprint({ llm, ocr: null })).toBe('v4|llm:anthropic/claude-haiku-4-5|ocr:off');
     expect(configFingerprint({ llm, ocr: { kind: 'mistral', model: 'mistral-ocr-latest' } })).toBe(
-      'v3|llm:anthropic/claude-haiku-4-5|ocr:mistral/mistral-ocr-latest',
+      'v4|llm:anthropic/claude-haiku-4-5|ocr:mistral/mistral-ocr-latest',
     );
     expect(
       configFingerprint({ llm: null, ocr: { kind: 'mistral', model: 'mistral-ocr-latest' } }),
-    ).toBe('v3|llm:off|ocr:mistral/mistral-ocr-latest');
+    ).toBe('v4|llm:off|ocr:mistral/mistral-ocr-latest');
     expect(configFingerprint({ llm, ocr: null, visual: 'full' })).toBe(
-      'v3|llm:anthropic/claude-haiku-4-5|ocr:off|visual:full',
+      'v4|llm:anthropic/claude-haiku-4-5|ocr:off|visual:full',
     );
   });
 

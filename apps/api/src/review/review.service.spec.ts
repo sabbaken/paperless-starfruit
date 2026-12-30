@@ -6,6 +6,7 @@ import type { ConnectionService } from '../connection/connection.service';
 import type { SettingsService } from '../settings/settings.service';
 import type { TaxonomyService } from '../taxonomy/taxonomy.service';
 import type { AuditService } from '../audit/audit.service';
+import { PaperlessError } from '../paperless/paperless.error';
 import { ReviewService } from './review.service';
 
 const TRIGGER_TAG = 100;
@@ -28,6 +29,15 @@ const SUGGESTIONS: ReviewSuggestions = {
   },
 };
 
+const APPROVAL = {
+  title: 'T',
+  tagNames: [],
+  removeTagNames: [],
+  documentTypeName: null,
+  correspondentName: null,
+  date: null,
+};
+
 function makeReview(blacklist: string[] = []) {
   const db = createTestDb();
   const doc = {
@@ -42,6 +52,7 @@ function makeReview(blacklist: string[] = []) {
   const client = {
     getDocument: vi.fn().mockResolvedValue(doc),
     patchDocument: vi.fn().mockResolvedValue(doc),
+    removesInboxTagsOnSave: vi.fn().mockResolvedValue(false),
   };
   const connection = { getClient: () => client } as unknown as ConnectionService;
   const settings = {
@@ -49,6 +60,14 @@ function makeReview(blacklist: string[] = []) {
   } as unknown as SettingsService;
   const taxonomy = {
     resolveTriggerTag: vi.fn().mockResolvedValue(TRIGGER_TAG),
+    getSnapshot: vi.fn().mockResolvedValue({
+      tags: [
+        { id: 9, name: 'Inbox', is_inbox_tag: true },
+        { id: 7, name: 'invoice', is_inbox_tag: false },
+      ],
+      documentTypes: [],
+      correspondents: [],
+    }),
     // Input-aware: map each requested name to a stable id.
     resolveTags: vi.fn((_client: unknown, names: string[]) =>
       Promise.resolve(
@@ -101,6 +120,7 @@ describe('ReviewService', () => {
     await service.approve(id, {
       title: 'ACME Invoice',
       tagNames: ['invoice', 'acme'],
+      removeTagNames: [],
       documentTypeName: 'Invoice',
       correspondentName: 'ACME',
       date: '2024-03-02',
@@ -123,13 +143,7 @@ describe('ReviewService', () => {
 
   it('leaves correspondent + date unchanged when omitted', async () => {
     const { service, client, id } = makeReview();
-    await service.approve(id, {
-      title: 'T',
-      tagNames: [],
-      documentTypeName: null,
-      correspondentName: null,
-      date: null,
-    });
+    await service.approve(id, APPROVAL);
     const [, patch] = client.patchDocument.mock.calls[0];
     expect(patch).not.toHaveProperty('correspondent');
     expect(patch).not.toHaveProperty('created');
@@ -138,22 +152,8 @@ describe('ReviewService', () => {
 
   it('refuses to approve an item that is not pending', async () => {
     const { service, id } = makeReview();
-    await service.approve(id, {
-      title: 'T',
-      tagNames: [],
-      documentTypeName: null,
-      correspondentName: null,
-      date: null,
-    });
-    await expect(
-      service.approve(id, {
-        title: 'T',
-        tagNames: [],
-        documentTypeName: null,
-        correspondentName: null,
-        date: null,
-      }),
-    ).rejects.toThrow(/already approved/i);
+    await service.approve(id, APPROVAL);
+    await expect(service.approve(id, APPROVAL)).rejects.toThrow(/already approved/i);
   });
 
   it('rejects: removes the trigger tag and marks rejected', async () => {
@@ -169,6 +169,55 @@ describe('ReviewService', () => {
     const results = await service.bulkApprove([id]);
     expect(results).toEqual([{ id, ok: true }]);
     expect(service.list('pending')).toHaveLength(0);
+  });
+
+  it('removes the existing tags the user took off', async () => {
+    const { service, client, id } = makeReview();
+    await service.approve(id, { ...APPROVAL, tagNames: ['invoice'], removeTagNames: ['Inbox'] });
+    expect(client.patchDocument.mock.calls[0][1].tags).toEqual([7]);
+  });
+
+  it("follows paperless's remove-inbox-tags setting in the detail and in bulk approve", async () => {
+    const { service, client, id } = makeReview();
+    expect((await service.get(id)).inboxTagNames).toEqual([]);
+
+    client.removesInboxTagsOnSave.mockResolvedValue(true);
+    expect((await service.get(id)).inboxTagNames).toEqual(['Inbox']);
+    await service.bulkApprove([id]);
+    expect(client.patchDocument.mock.calls[0][1].tags).toEqual([7, 55]);
+  });
+
+  it('keeps an inbox tag the user chose to keep, even when the setting is on', async () => {
+    const { service, client, id } = makeReview();
+    client.removesInboxTagsOnSave.mockResolvedValue(true);
+    await service.approve(id, APPROVAL);
+    expect(client.patchDocument.mock.calls[0][1].tags).toEqual([9]);
+  });
+
+  it('treats an unreadable inbox setting as off', async () => {
+    const { service, client, id } = makeReview();
+    client.removesInboxTagsOnSave.mockRejectedValue(new PaperlessError('forbidden', 403));
+    expect(await service.get(id)).toMatchObject({ inboxTagNames: [], documentMissing: false });
+  });
+
+  it('explains a failed approve and allows rejecting when the document was deleted', async () => {
+    const { service, client, id } = makeReview();
+    client.getDocument.mockRejectedValue(new PaperlessError('not found', 404));
+
+    expect((await service.get(id)).documentMissing).toBe(true);
+    await expect(service.approve(id, APPROVAL)).rejects.toThrow(/no longer exists/i);
+    expect(service.list('pending')).toHaveLength(1);
+
+    await service.reject(id);
+    expect(client.patchDocument).not.toHaveBeenCalled();
+    expect(service.list('rejected')).toHaveLength(1);
+  });
+
+  it('keeps the item pending when paperless is unreachable on reject', async () => {
+    const { service, client, id } = makeReview();
+    client.getDocument.mockRejectedValue(new PaperlessError('Could not reach paperless'));
+    await expect(service.reject(id)).rejects.toThrow(/could not reach/i);
+    expect(service.list('pending')).toHaveLength(1);
   });
 
   it('reports per-item failure in bulk approve without aborting the batch', async () => {

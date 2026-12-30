@@ -8,6 +8,7 @@ import {
   paperlessDocumentSchema,
   paperlessDocumentTypeSchema,
   paperlessTagSchema,
+  paperlessUiSettingsSchema,
   type Paginated,
   type PaperlessCorrespondent,
   type PaperlessDocument,
@@ -185,6 +186,17 @@ export class PaperlessClient {
       body: patch,
     });
     return data;
+  }
+
+  /**
+   * Is "remove inbox tags on save" on for the token's user? paperless applies it
+   * in its own frontend only, so API clients have to honour it themselves.
+   */
+  async removesInboxTagsOnSave(): Promise<boolean> {
+    const { data } = await this.request('/api/ui_settings/', paperlessUiSettingsSchema);
+    const value = data.settings.document_editing?.remove_inbox_tags;
+    // Mirrors paperless's frontend, which also accepts a stringified boolean.
+    return value === true || value === 'true';
   }
 
   /** Download the original file (for vision OCR). Returns raw bytes, no JSON. */

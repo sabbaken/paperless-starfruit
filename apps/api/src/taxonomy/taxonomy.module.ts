@@ -1,5 +1,7 @@
 import { Module } from '@nestjs/common';
 import { ConnectionModule } from '../connection/connection.module';
+import { SettingsModule } from '../settings/settings.module';
+import { CorrespondentsController } from './correspondents.controller';
 import { HiddenTagsService } from './hidden-tags.service';
 import { TagCommentsService } from './tag-comments.service';
 import { TagsController } from './tags.controller';
@@ -13,8 +15,8 @@ import { HiddenDocumentTypesService } from './hidden-document-types.service';
  * admin surface: paperless tag CRUD and the local per-tag AI hints.
  */
 @Module({
-  imports: [ConnectionModule],
-  controllers: [TagsController, DocumentTypesController],
+  imports: [ConnectionModule, SettingsModule],
+  controllers: [TagsController, DocumentTypesController, CorrespondentsController],
   providers: [
     TaxonomyService,
     TagCommentsService,
