@@ -14,10 +14,10 @@
     "db:migrate": "tsx src/db/migrate.ts"
   },
   "dependencies": {
-    "@ai-sdk/anthropic": "^4.0.128",
+    "@ai-sdk/anthropic": "^4.0.129",
     "@ai-sdk/google": "^4.0.149",
     "@ai-sdk/mistral": "^4.0.107",
-    "@ai-sdk/openai": "^4.0.144",
+    "@ai-sdk/openai": "^4.0.145",
     "@ai-sdk/openai-compatible": "^3.0.112",
     "@nestjs/common": "^12.7.6",
     "@nestjs/config": "^12.1.2",
@@ -26,7 +26,7 @@
     "@nestjs/schedule": "^12.0.5",
     "@nestjs/serve-static": "^12.1.2",
     "@paperless-starfruit/shared": "workspace:*",
-    "ai": "^7.1.20",
+    "ai": "^7.1.21",
     "better-sqlite3": "^13.2.0",
     "drizzle-orm": "^0.45.4",
     "pdf-lib": "^1.17.1",
